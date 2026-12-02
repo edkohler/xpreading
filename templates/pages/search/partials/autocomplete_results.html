@@ -3,7 +3,7 @@
         <div class="authors-section border-bottom">
             <div class="small fw-semibold text-body-secondary px-3 py-1 bg-body-tertiary">Authors</div>
             {% for author in authors %}
-                <a href="{% url 'author_detail' author.id %}" class="autocomplete-item d-block px-3 py-2 small">{{ author }}</a>
+                <a href="{% url 'author_detail' author.slug %}" class="autocomplete-item d-block px-3 py-2 small">{{ author }}</a>
             {% endfor %}
         </div>
     {% endif %}
@@ -22,7 +22,7 @@
             <div class="small fw-semibold text-body-secondary px-3 py-1 bg-body-tertiary">Books</div>
             {% for book in books %}
                 <div class="autocomplete-item px-3 py-2 small">
-                    <a href="{% url 'book_detail' book.slug %}">{{ book.title }}</a>{% if book.author %} by <a href="{% url 'author_detail' book.author.id %}">{{ book.author }}</a>{% endif %}
+                    <a href="{% url 'book_detail' book.slug %}">{{ book.title }}</a>{% if book.author %} by <a href="{% url 'author_detail' book.author.slug %}">{{ book.author }}</a>{% endif %}
                 </div>
             {% endfor %}
         </div>

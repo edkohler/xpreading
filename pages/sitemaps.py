@@ -11,6 +11,7 @@ even if the Site row in the database still says "example.com".
 
 from django.conf import settings
 from django.contrib.sitemaps import Sitemap
+from django.db.models import Count
 from django.urls import reverse
 
 from .models import Author, Book, Category, Illustrator
@@ -73,17 +74,21 @@ class AuthorSitemap(BaseSitemap):
     changefreq = "monthly"
     priority = 0.5
 
+    # Author pages with a single book are thin (one cover, no bio), so only
+    # authors with at least this many books are listed. The pages still exist
+    # and are linked from their book pages.
+    min_books = 2
+
     def items(self):
-        # Skip authors with no books (e.g. leftovers from consolidation)
         return (
-            Author.objects.filter(books__isnull=False)
-            .distinct()
-            .only("id")
+            Author.objects.annotate(n_books=Count("books"))
+            .filter(n_books__gte=self.min_books)
+            .only("slug")
             .order_by("id")
         )
 
     def location(self, obj):
-        return reverse("author_detail", kwargs={"author_id": obj.id})
+        return reverse("author_detail", kwargs={"author_slug": obj.slug})
 
 
 class IllustratorSitemap(BaseSitemap):

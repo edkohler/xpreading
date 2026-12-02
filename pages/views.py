@@ -51,6 +51,7 @@ from .services import (
 
 from .forms import BookCategoryForm
 from .recommendations import suggest_books
+from .seo import book_seo, category_seo, person_seo
 from .models import (
     Author,
     AwardLevel,
@@ -58,6 +59,7 @@ from .models import (
     Book,
     BookCategory,
     Category,
+    CategoryRedirect,
     Illustrator,
     Library,
     UserBook,
@@ -116,7 +118,12 @@ def profile_view(request):
 
 
 def category_detail(request, slug):
-    category = get_object_or_404(Category, slug=slug)
+    category = Category.objects.filter(slug=slug).first()
+    if category is None:
+        old = CategoryRedirect.objects.select_related("category").filter(old_slug=slug).first()
+        if old is None:
+            raise Http404("No category matches the given query.")
+        return redirect("category_detail", slug=old.category.slug, permanent=True)
     books = (
         BookCategory.objects.filter(category=category)
         .select_related("book", "book__author", "award_level")
@@ -161,6 +168,7 @@ def category_detail(request, slug):
         "category": category,
         "books_by_year": dict(books_by_year),
         "year_awards": year_awards,
+        **category_seo(category, books),
     }
     return render(request, "pages/category_detail.html", context)
 
@@ -358,6 +366,7 @@ def book_detail(request, book_slug):
         "favorite_libraries": favorite_libraries,
         "user_book": user_book,
         "other_books_by_author": other_books_by_author,
+        **book_seo(book, categories),
     }
     return render(request, "pages/book_detail.html", context)
 
@@ -1197,8 +1206,8 @@ def search_autocomplete(request):
     return render(request, "pages/search/partials/autocomplete_results.html", results)
 
 
-def author_detail(request, author_id):
-    author = get_object_or_404(Author, id=author_id)
+def author_detail(request, author_slug):
+    author = get_object_or_404(Author, slug=author_slug)
 
     # Get all books by this author
     books = author.books.all().order_by("title")
@@ -1223,6 +1232,7 @@ def author_detail(request, author_id):
             "author": author,
             "books": page_obj,
             "total_books": books.count(),
+            **person_seo(author.full_name, list(books[:6]), books.count()),
         },
     )
 
@@ -1253,6 +1263,9 @@ def illustrator_detail(request, illustrator_id):
             "illustrator": illustrator,
             "books": page_obj,
             "total_books": books.count(),
+            **person_seo(
+                illustrator.full_name, list(books[:6]), books.count(), illustrated=True
+            ),
         },
     )
 

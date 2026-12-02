@@ -6,7 +6,6 @@
 {% include 'pages/partials/book_flex_styles.html' %}
 {% endblock css %}
 
-{% block title %}{{ book.title }} - Find More Books Like This{% endblock title %}
 
 {% block content %}
 
@@ -23,7 +22,7 @@
     <span class="xp-kicker mb-3">Book</span>
     <h1 class="display-5 fw-bold mb-2">{{ book.title }}</h1>
     <p class="fs-5 fw-bold mb-3">
-      by <a href="{% url 'author_detail' book.author.id %}">{{ book.author.full_name }}</a>
+      by <a href="{% url 'author_detail' book.author.slug %}">{{ book.author.full_name }}</a>
       {% if book.illustrator.full_name %}<span class="xp-text-soft">· illustrated by <a href="{% url 'illustrator_detail' book.illustrator.id %}">{{ book.illustrator.full_name }}</a></span>{% endif %}
     </p>
     <div class="d-flex flex-wrap gap-2 mb-4">

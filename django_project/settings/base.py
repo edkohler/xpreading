@@ -78,6 +78,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",  # Required by Django admin
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "pages.context_processors.seo",
             ],
         },
     },

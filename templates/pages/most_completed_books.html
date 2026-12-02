@@ -1,6 +1,5 @@
 {% extends "_base.html" %}
 {% load static %}
-{% block title %}Most Read Award Winning Childrens Books{% endblock %}
 {% block content %}
 
 <header class="mb-4">
@@ -25,7 +24,7 @@
           <div class="min-w-0">
             <a href="{% url 'book_detail' book.slug %}" class="d-block fw-bold link-dark link-underline-opacity-0 link-underline-opacity-100-hover">{{ book.title }}</a>
             {% if book.author %}
-              <a href="{% url 'author_detail' book.author.id %}" class="small fw-bold text-body-secondary">{{ book.author.full_name }}</a>
+              <a href="{% url 'author_detail' book.author.slug %}" class="small fw-bold text-body-secondary">{{ book.author.full_name }}</a>
             {% endif %}
           </div>
         </div>

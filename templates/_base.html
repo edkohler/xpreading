@@ -21,9 +21,24 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
   <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
-  <title>{% block title %}XP Reading - Book List Challenges for Students{% endblock title %}</title>
-  <meta name="description" content="Track your award winning book reading progress.">
-  <meta name="author" content="">
+  <title>{% block title %}{{ meta_title }}{% endblock title %}</title>
+  <meta name="description" content="{% block meta_description %}{{ meta_description }}{% endblock meta_description %}">
+  {% block canonical %}
+  <link rel="canonical" href="{{ canonical_url }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  {% endblock canonical %}
+  <meta property="og:site_name" content="XP Reading">
+  <meta property="og:type" content="{{ og_type|default:'website' }}">
+  <meta property="og:title" content="{{ meta_title }}">
+  <meta property="og:description" content="{{ meta_description }}">
+  {% if og_image %}
+  <meta property="og:image" content="{{ og_image|absolute_url }}">
+  <meta name="twitter:card" content="summary_large_image">
+  {% else %}
+  {% static 'images/logo.png' as default_og_image %}
+  <meta property="og:image" content="{{ default_og_image|absolute_url }}">
+  <meta name="twitter:card" content="summary">
+  {% endif %}
   <link rel="shortcut icon" type="image/x-icon" href="{% static 'images/favicons/icons8-open-book-undefined-16.png' %}">
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
   <meta name="csrf-token" content="{{ csrf_token }}">

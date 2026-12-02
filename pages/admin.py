@@ -8,6 +8,7 @@ from .models import (
     Book,
     BookCategory,
     Category,
+    CategoryRedirect,
     Illustrator,
     Library,
     PendingAward,
@@ -27,10 +28,11 @@ from .resources import (
 
 @admin.register(Author)
 class AuthorAdmin(ImportExportModelAdmin):
-    list_display = ("id", "first_name", "last_name")
+    list_display = ("id", "first_name", "last_name", "slug")
     search_fields = [
         "first_name",
         "last_name",
+        "slug",
     ]
 
 
@@ -56,6 +58,13 @@ class CategoryAdmin(ImportExportModelAdmin):
     list_display = ("id", "name", "new_books_release_day_of_year", "wiki_sync_enabled")
     list_filter = ("wiki_sync_enabled",)
     search_fields = ["name", "wiki"]
+
+
+@admin.register(CategoryRedirect)
+class CategoryRedirectAdmin(admin.ModelAdmin):
+    list_display = ("old_slug", "category")
+    search_fields = ["old_slug", "category__name"]
+    autocomplete_fields = ["category"]
 
 
 @admin.register(AwardLevel)

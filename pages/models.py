@@ -57,6 +57,22 @@ class Category(models.Model):
         ordering = ["name"]
 
 
+class CategoryRedirect(models.Model):
+    """An old category slug that now 301-redirects to a category's current URL.
+
+    Add a row when you change a category's slug so links and search results
+    pointing at the old URL keep working.
+    """
+
+    old_slug = models.SlugField(max_length=256, unique=True)
+    category = models.ForeignKey(
+        Category, on_delete=models.CASCADE, related_name="old_slugs"
+    )
+
+    def __str__(self):
+        return f"{self.old_slug} -> {self.category.slug}"
+
+
 class AwardLevel(models.Model):
     name = models.CharField(
         max_length=50, unique=True
@@ -75,6 +91,31 @@ class AwardLevel(models.Model):
 class Author(models.Model):
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
+    # URL slug from the full name, transliterated to ASCII ("Zoë Pérez" ->
+    # "zoe-perez"). Set once on first save; editing the name later does not
+    # change it, so existing links keep working.
+    slug = models.SlugField(max_length=120, unique=True, blank=True)
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = self._unique_slug()
+        super().save(*args, **kwargs)
+
+    def _unique_slug(self):
+        from .seo import name_slug
+
+        base = name_slug(self.full_name, fallback="author")
+        slug, n = base, 2
+        others = Author.objects.exclude(pk=self.pk) if self.pk else Author.objects
+        while others.filter(slug=slug).exists():
+            slug = f"{base}-{n}"
+            n += 1
+        return slug
+
+    def get_absolute_url(self):
+        from django.urls import reverse
+
+        return reverse("author_detail", kwargs={"author_slug": self.slug})
 
     @property
     def full_name(self):

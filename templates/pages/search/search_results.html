@@ -16,7 +16,7 @@
                         <div class="col">
                             <div class="author-card card border-3 p-3 h-100">
                                 <h3 class="h6 fs-5 fw-bold mb-1">
-                                    <a href="{% url 'author_detail' author.id %}">{{ author }}</a>
+                                    <a href="{% url 'author_detail' author.slug %}">{{ author }}</a>
                                 </h3>
                                 <p class="text-body-secondary mb-0">{{ author.books.count }} books</p>
                             </div>

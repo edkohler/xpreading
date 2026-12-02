@@ -2,7 +2,6 @@
 {% load static %}
 {% load custom_filters %}
 
-{% block title %}Books in {{ category.name }} List - XP Reading{% endblock %}
 
 {% block css %}
 {{ block.super }}
@@ -60,7 +59,7 @@
               <a href="{% url 'book_detail' book.slug %}">{{ book.title }}</a>
             </h3>
             {% if book.author %}
-              <p class="small fw-bold mb-2"><a class="text-body-secondary" href="{% url 'author_detail' book.author.id %}">{{ book.author.full_name }}</a></p>
+              <p class="small fw-bold mb-2"><a class="text-body-secondary" href="{% url 'author_detail' book.author.slug %}">{{ book.author.full_name }}</a></p>
             {% endif %}
             <div class="book-flex-action">
               {% include 'pages/partials/book_read_button.html' with book=book completed=item.completed %}

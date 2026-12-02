@@ -39,7 +39,7 @@
                 <tr>
                   <td style="width: 4rem;">{% if book_category.book.image %}<a href="{% url 'book_detail' book_category.book.slug %}" tabindex="-1" aria-hidden="true"><img src="{{ book_category.book.image.url }}" alt="" class="xp-cover-thumb" style="width: 2.5rem; height: 3.75rem;" loading="lazy"></a>{% endif %}</td>
                   <td><a href="{% url 'book_detail' book_category.book.slug %}" class="fw-bold">{{ book_category.book.title }}</a></td>
-                  <td><a href="{% url 'author_detail' book_category.book.author.id %}" class="text-body-secondary fw-bold">{{ book_category.book.author.full_name }}</a></td>
+                  <td><a href="{% url 'author_detail' book_category.book.author.slug %}" class="text-body-secondary fw-bold">{{ book_category.book.author.full_name }}</a></td>
                   <td>{% if book_category.award_level %}<span class="badge text-bg-warning">{{ book_category.award_level.name }}</span>{% endif %}</td>
                   <td>{% if book_category.book.id in user_completed_books %}<span class="badge text-bg-success">&#10003; Yes</span>{% else %}<span class="badge text-bg-light border">No</span>{% endif %}</td>
                 </tr>
